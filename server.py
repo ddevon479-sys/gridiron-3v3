@@ -179,7 +179,7 @@ class Room:
                             else: p["stamina"] = min(100, p["stamina"]+13*dt)
                             p["x"] = max(-FIELD_X, min(FIELD_X, p["x"] + dx/length*speed*dt))
                             p["z"] = max(-FIELD_Z, min(FIELD_Z, p["z"] + dz/length*speed*dt))
-                            p["yaw"] = math.atan2(-dx, -dz)
+                            p["yaw"] = math.atan2(dx, dz)
                     # CPU defenders close down the carrier and make nearby tackles.
                     carrier = self.players.get(self.ball["holder"])
                     if carrier and carrier["stun"] <= 0:
@@ -281,7 +281,7 @@ async def websocket_endpoint(ws: WebSocket, room_id: str):
             return
         team = 0 if sum(p["team"]==0 for p in room.players.values()) <= sum(p["team"]==1 for p in room.players.values()) else 1
         player = {"id":pid,"name":"Rookie","number":7,"team":team,"position":"WR",
-                  "x":-9 if team==0 else 9,"z":0.0,"yaw":-math.pi/2 if team==0 else math.pi/2,"color":"#2879e8" if team==0 else "#e34c4c",
+                  "x":-9 if team==0 else 9,"z":0.0,"yaw":math.pi/2 if team==0 else -math.pi/2,"color":"#2879e8" if team==0 else "#e34c4c",
                   "helmet":"#f1f4f8","helmetStyle":"standard","cleatStyle":"standard","visor":"clear","gloves":"#ffffff","cleats":"#222222",
                   "attributes":dict(DEFAULT_STATS),"stamina":100.0,"hasBall":False,"ready":False,
                   "stats":{"passes":0,"completions":0,"catches":0,"tackles":0,"touchdowns":0,"interceptions":0},
@@ -315,7 +315,7 @@ async def websocket_endpoint(ws: WebSocket, room_id: str):
                     if team in (0,1) and sum(1 for q in room.players.values() if q["team"]==team) < 3:
                         p["team"]=team
                         p["x"]=-9 if team==0 else 9
-                        p["yaw"]=-math.pi/2 if team==0 else math.pi/2
+                        p["yaw"]=math.pi/2 if team==0 else -math.pi/2
                 elif action=="ready" and room.phase=="lobby":
                     p["ready"]=bool(data.get("ready",True))
                     ready=[q for q in room.players.values() if q["ready"] and not q.get("isBot")]
