@@ -122,6 +122,7 @@ class Room:
                         "speed":5+slot,"throwPower":4,"catching":5+slot,
                         "coverage":5+slot,"tackle":5+slot},
                     "stamina":100.0,"hasBall":False,"ready":True,"stun":0.0,
+                    "stats":{"passes":0,"completions":0,"catches":0,"tackles":0,"touchdowns":0,"interceptions":0},
                     "input":{"x":0.0,"z":0.0,"sprint":False},"isBot":True,"botSlot":slot
                 }
         self.reset_ball(0)
@@ -182,6 +183,8 @@ class Room:
                                 if math.hypot(defender["x"]-carrier["x"],defender["z"]-carrier["z"]) < 1.95:
                                     carrier["stun"] = .55
                                     defender["stun"] = .9
+                                    defender.setdefault("stats", {}).setdefault("tackles", 0)
+                                    defender["stats"]["tackles"] += 1
                                     direction = 1 if carrier["team"] == 0 else -1
                                     defender["x"] = max(-FIELD_X, min(FIELD_X, carrier["x"] - direction * 2.5))
                                     self.end_play(carrier["x"], f"{defender['name']} made the tackle!")
@@ -212,12 +215,24 @@ class Room:
                                     b.update({"holder":p["id"],"flight":False,"vx":0,"vz":0,"vy":0})
                                     p["hasBall"] = True
                                     if p["team"] != self.possession:
+                                        p.setdefault("stats", {}).setdefault("interceptions", 0)
+                                        p["stats"]["interceptions"] += 1
+                                        passer = self.players.get(b.get("thrower"))
+                                        if passer:
+                                            passer.setdefault("stats", {}).setdefault("interceptions", 0)
+                                            passer["stats"]["interceptions"] += 1
                                         self.possession = p["team"]
                                         self.down = 1
                                         self.yards_to_go = 10.0
                                         self.line_of_scrimmage = b["x"]
                                         self.message = f"INTERCEPTION! {p['name']} picked it off!"
                                     else:
+                                        p.setdefault("stats", {}).setdefault("catches", 0)
+                                        p["stats"]["catches"] += 1
+                                        passer = self.players.get(b.get("thrower"))
+                                        if passer:
+                                            passer.setdefault("stats", {}).setdefault("completions", 0)
+                                            passer["stats"]["completions"] += 1
                                         self.message = f"{p['name']} made the catch!"
                                     break
                         if abs(b["x"]) > FIELD_X+3 or abs(b["z"]) > FIELD_Z+3:
@@ -229,6 +244,8 @@ class Room:
                         end = FIELD_X if holder["team"] == 0 else -FIELD_X
                         if (holder["team"] == 0 and holder["x"] >= end-1.2) or (holder["team"] == 1 and holder["x"] <= end+1.2):
                             self.score[holder["team"]] += 6
+                            holder.setdefault("stats", {}).setdefault("touchdowns", 0)
+                            holder["stats"]["touchdowns"] += 1
                             self.message = f"TOUCHDOWN {holder['name']}!"
                             self.reset_ball(1-holder["team"])
                     if self.clock <= 0:
@@ -262,6 +279,7 @@ async def websocket_endpoint(ws: WebSocket, room_id: str):
                   "x":-9 if team==0 else 9,"z":0.0,"yaw":0,"color":"#2879e8" if team==0 else "#e34c4c",
                   "helmet":"#f1f4f8","helmetStyle":"standard","cleatStyle":"standard","visor":"clear","gloves":"#ffffff","cleats":"#222222",
                   "attributes":dict(DEFAULT_STATS),"stamina":100.0,"hasBall":False,"ready":False,
+                  "stats":{"passes":0,"completions":0,"catches":0,"tackles":0,"touchdowns":0,"interceptions":0},
                   "stun":0.0,"input":{"x":0.0,"z":0.0,"sprint":False}}
         room.clients[pid]=ws
         room.players[pid]=player
@@ -315,6 +333,8 @@ async def websocket_endpoint(ws: WebSocket, room_id: str):
                     ax=max(-1,min(1,float(aim.get("x",0)))); az=max(-1,min(1,float(aim.get("z",-1))))
                     length=math.hypot(ax,az) or 1
                     power=p["attributes"]["throwPower"]
+                    p.setdefault("stats", {}).setdefault("passes", 0)
+                    p["stats"]["passes"] += 1
                     room.ball.update({"holder":None,"flight":True,"x":p["x"],"z":p["z"],"y":1.65,
                                       "vx":ax/length*(17+power*.9),"vz":az/length*(17+power*.9),
                                       "vy":4.2+power*.17,"thrower":pid,"age":0.0})
@@ -327,6 +347,8 @@ async def websocket_endpoint(ws: WebSocket, room_id: str):
                         if dist < 2.25 + p["attributes"]["tackle"]*.045:
                             holder["stun"]=.55
                             p["stun"]=.9
+                            p.setdefault("stats", {}).setdefault("tackles", 0)
+                            p["stats"]["tackles"] += 1
                             room.end_play(holder["x"], f"{p['name']} made the tackle!")
                 elif action=="catch" and room.phase=="live" and room.ball["holder"] is None:
                     b=room.ball
