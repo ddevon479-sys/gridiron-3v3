@@ -22,8 +22,13 @@ class Room:
         self.clients = {}
         self.players = {}
         self.phase = "lobby"
-        self.clock = 120.0
+        self.clock = 180.0
         self.score = [0, 0]
+        self.possession = 0
+        self.down = 1
+        self.yards_to_go = 10.0
+        self.line_of_scrimmage = -15.0
+        self.play_call = "quick_slants"
         self.ball = {"x": 0.0, "z": 0.0, "y": 0.7, "vx": 0.0, "vz": 0.0, "vy": 0.0, "holder": None, "flight": False}
         self.message = "Build your player, pick a position, and ready up."
         self.lock = asyncio.Lock()
@@ -32,7 +37,9 @@ class Room:
 
     def snapshot(self):
         return {"type":"state","phase":self.phase,"clock":self.clock,"score":self.score,
-                "players":self.players,"ball":self.ball,"message":self.message}
+                "players":self.players,"ball":self.ball,"message":self.message,
+                "possession":self.possession,"down":self.down,"yardsToGo":self.yards_to_go,
+                "lineOfScrimmage":self.line_of_scrimmage,"playCall":self.play_call}
 
     async def broadcast(self):
         payload = json.dumps(self.snapshot())
@@ -45,8 +52,12 @@ class Room:
             self.players.pop(pid, None)
 
     def reset_ball(self, team):
+        self.possession = team
+        self.down = 1
+        self.yards_to_go = 10.0
+        self.line_of_scrimmage = -15.0 if team == 0 else 15.0
         for p in self.players.values(): p["hasBall"] = False
-        self.ball = {"x": -15.0 if team == 0 else 15.0, "z": 0.0, "y": .7,
+        self.ball = {"x": self.line_of_scrimmage, "z": 0.0, "y": 1.65,
                      "vx": 0.0, "vz": 0.0, "vy": 0.0, "holder": None, "flight": False}
         candidates = [p for p in self.players.values() if p["team"] == team]
         if candidates:
@@ -57,10 +68,41 @@ class Room:
             carrier["x"] = self.ball["x"]
             carrier["z"] = self.ball["z"]
 
+    def end_play(self, spot, note="Tackle"):
+        direction = 1 if self.possession == 0 else -1
+        gained = max(-20.0, min(60.0, (spot - self.line_of_scrimmage) * direction))
+        self.line_of_scrimmage = max(-FIELD_X + 1, min(FIELD_X - 1, spot))
+        if gained >= self.yards_to_go:
+            self.down = 1
+            self.yards_to_go = 10.0
+            self.message = "FIRST DOWN! " + note
+        else:
+            self.down += 1
+            self.yards_to_go = max(1.0, self.yards_to_go - gained)
+            self.message = note + f" · {self.down} & {self.yards_to_go:.0f}"
+            if self.down > 4:
+                self.possession = 1 - self.possession
+                self.down = 1
+                self.yards_to_go = 10.0
+                self.message = "TURNOVER ON DOWNS!"
+        for p in self.players.values(): p["hasBall"] = False
+        candidates = [p for p in self.players.values() if p["team"] == self.possession]
+        if candidates:
+            humans = [p for p in candidates if not p.get("isBot")]
+            carrier = min(humans or candidates, key=lambda p: abs(p["z"]))
+            carrier["hasBall"] = True
+            carrier["x"] = self.line_of_scrimmage
+            carrier["z"] = 0.0
+            self.ball = {"x": self.line_of_scrimmage, "z": 0.0, "y": 1.65,
+                         "vx": 0.0, "vz": 0.0, "vy": 0.0,
+                         "holder": carrier["id"], "flight": False}
+        else:
+            self.reset_ball(self.possession)
+
     def begin_game(self):
         if self.phase != "lobby": return
         self.phase = "live"
-        self.clock = 120.0
+        self.clock = 180.0
         self.score = [0, 0]
         self.message = "KICKOFF! Get open and move the ball."
         # Fill empty slots with lightweight CPU teammates so every match is 3v3.
@@ -106,8 +148,16 @@ class Room:
                                 tx, tz = holder_now["x"], holder_now["z"]
                             elif holder_now:
                                 direction = 1 if p["team"] == 0 else -1
-                                tx = max(-FIELD_X+2, min(FIELD_X-2, holder_now["x"]+direction*(4+p.get("botSlot",0)*2)))
-                                tz = max(-FIELD_Z+1, min(FIELD_Z-1, (p.get("botSlot",0)-1)*5))
+                                slot = p.get("botSlot", 0)
+                                if self.play_call == "deep_routes":
+                                    tx = holder_now["x"] + direction * (10 + slot * 3)
+                                    tz = (slot - 1) * 5.5
+                                elif self.play_call == "qb_draw":
+                                    tx = holder_now["x"] + direction * (2 + slot * 1.5)
+                                    tz = (slot - 1) * 2.2
+                                else:
+                                    tx = holder_now["x"] + direction * (5 + slot * 2)
+                                    tz = max(-FIELD_Z+1, min(FIELD_Z-1, (slot - 1) * 4 - direction * 1.5))
                             else:
                                 tx, tz = self.ball["x"], self.ball["z"]
                             p["input"] = {"x":max(-1,min(1,(tx-p["x"])*.7)),
@@ -126,14 +176,15 @@ class Room:
                             p["yaw"] = math.atan2(-dx, -dz)
                     # CPU defenders close down the carrier and make nearby tackles.
                     carrier = self.players.get(self.ball["holder"])
-                    if carrier:
+                    if carrier and carrier["stun"] <= 0:
                         for defender in self.players.values():
-                            if defender.get("isBot") and defender["team"] != carrier["team"]:
+                            if defender.get("isBot") and defender["team"] != carrier["team"] and defender["stun"] <= 0:
                                 if math.hypot(defender["x"]-carrier["x"],defender["z"]-carrier["z"]) < 1.95:
-                                    carrier["hasBall"] = False
-                                    carrier["stun"] = .65
-                                    self.ball.update({"holder":None,"flight":False,"x":carrier["x"],"z":carrier["z"],"y":.65,"vx":0,"vz":0,"vy":0})
-                                    self.message = f"{defender['name']} made the tackle!"
+                                    carrier["stun"] = .55
+                                    defender["stun"] = .9
+                                    direction = 1 if carrier["team"] == 0 else -1
+                                    defender["x"] = max(-FIELD_X, min(FIELD_X, carrier["x"] - direction * 2.5))
+                                    self.end_play(carrier["x"], f"{defender['name']} made the tackle!")
                                     break
                     b = self.ball
                     if b["flight"]:
@@ -148,7 +199,7 @@ class Room:
                             b["y"] = .65
                             b["flight"] = False
                             b["vx"] = b["vz"] = b["vy"] = 0
-                            self.message = "Incomplete pass. Loose ball!"
+                            self.end_play(self.line_of_scrimmage, "INCOMPLETE PASS")
                         # Automatic catch window: receiver must be close to the ball in the air.
                         for p in self.players.values():
                             if b["flight"] and b["age"] > .18 and (p["id"] != b.get("thrower") or b["age"] > .65) and p["attributes"]["catching"] >= 1:
@@ -160,7 +211,14 @@ class Room:
                                 if dist < reach and .45 <= b["y"] <= 3.4:
                                     b.update({"holder":p["id"],"flight":False,"vx":0,"vz":0,"vy":0})
                                     p["hasBall"] = True
-                                    self.message = f"{p['name']} made the catch!"
+                                    if p["team"] != self.possession:
+                                        self.possession = p["team"]
+                                        self.down = 1
+                                        self.yards_to_go = 10.0
+                                        self.line_of_scrimmage = b["x"]
+                                        self.message = f"INTERCEPTION! {p['name']} picked it off!"
+                                    else:
+                                        self.message = f"{p['name']} made the catch!"
                                     break
                         if abs(b["x"]) > FIELD_X+3 or abs(b["z"]) > FIELD_Z+3:
                             b["flight"] = False
@@ -243,6 +301,13 @@ async def websocket_endpoint(ws: WebSocket, room_id: str):
                 elif action=="start" and room.phase=="lobby":
                     if len(room.players)>=1: room.begin_game()
                     else: room.message="Join the lobby to start a game."
+                elif action=="play" and room.phase in ("lobby", "live"):
+                    play = data.get("play")
+                    if play in ("quick_slants", "deep_routes", "qb_draw"):
+                        room.play_call = play
+                        room.message = {"quick_slants":"PLAY CALL: QUICK SLANTS",
+                                        "deep_routes":"PLAY CALL: DEEP ROUTES",
+                                        "qb_draw":"PLAY CALL: QB DRAW"}[play]
                 elif action=="input" and room.phase=="live":
                     p["input"]={"x":max(-1,min(1,float(data.get("x",0)))),"z":max(-1,min(1,float(data.get("z",0)))),"sprint":bool(data.get("sprint",False))}
                 elif action=="throw" and room.phase=="live" and room.ball["holder"]==pid:
@@ -260,15 +325,19 @@ async def websocket_endpoint(ws: WebSocket, room_id: str):
                     if holder and holder["team"]!=p["team"]:
                         dist=math.hypot(holder["x"]-p["x"],holder["z"]-p["z"])
                         if dist < 2.25 + p["attributes"]["tackle"]*.045:
-                            holder["hasBall"]=False
-                            holder["stun"]=.75
-                            room.ball.update({"holder":None,"flight":False,"x":holder["x"],"z":holder["z"],"y":.65,"vx":0,"vz":0,"vy":0})
-                            room.message=f"{p['name']} made the tackle!"
+                            holder["stun"]=.55
+                            p["stun"]=.9
+                            room.end_play(holder["x"], f"{p['name']} made the tackle!")
                 elif action=="catch" and room.phase=="live" and room.ball["holder"] is None:
                     b=room.ball
                     if math.hypot(p["x"]-b["x"],p["z"]-b["z"])<2.0:
                         b.update({"holder":pid,"flight":False,"vx":0,"vz":0,"vy":0})
                         p["hasBall"]=True
+                        if p["team"] != room.possession:
+                            room.possession=p["team"]
+                            room.down=1
+                            room.yards_to_go=10.0
+                            room.line_of_scrimmage=b["x"]
                         room.message=f"{p['name']} recovered the ball!"
             if action != "input": await room.broadcast()
     except (WebSocketDisconnect, ValueError, TypeError):
