@@ -45,6 +45,7 @@ class Room:
             self.players.pop(pid, None)
 
     def reset_ball(self, team):
+        for p in self.players.values(): p["hasBall"] = False
         self.ball = {"x": -15.0 if team == 0 else 15.0, "z": 0.0, "y": .7,
                      "vx": 0.0, "vz": 0.0, "vy": 0.0, "holder": None, "flight": False}
         candidates = [p for p in self.players.values() if p["team"] == team]
@@ -211,7 +212,7 @@ async def websocket_endpoint(ws: WebSocket, room_id: str):
                         b.update({"holder":pid,"flight":False,"vx":0,"vz":0,"vy":0})
                         p["hasBall"]=True
                         room.message=f"{p['name']} recovered the ball!"
-            await room.broadcast()
+            if action != "input": await room.broadcast()
     except (WebSocketDisconnect, ValueError, TypeError):
         pass
     finally:
