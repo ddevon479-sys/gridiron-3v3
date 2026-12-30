@@ -1,15 +1,21 @@
 # GRIDIRON 3V3
 
-A browser-based third-person arcade football prototype with online room multiplayer.
+An original browser-based 3v3 arcade football game inspired by the player creation, progression, and online Showdown feel of modern football games.
 
 ## Current features
-- Player creator: name, jersey number, QB/WR/DB position, and play-style presets.
-- Attribute builder: speed, arm power, hands, coverage, and tackling with a 20-point budget.
-- Locker room: jersey/helmet/glove/cleat colors, visor choices, and XP-gated helmet/cleat finishes.
-- Online pre-game lobby with Blue and Red squads, ready-up, and room codes.
-- 3v3 matches: human players plus CPU teammates filling open slots.
-- Server-authoritative movement, sprint/stamina, ball flight, catches/interceptions, tackles, touchdown scoring, and a match clock.
-- Player build and XP are stored in the browser's local storage.
+- Cinematic front screen and athlete showcase.
+- Athlete creator with QB, HB, WR, TE, LB, CB, EDGE, and FS positions.
+- Playstyle presets and position-weighted overall ratings.
+- Attribute builder with a 20-point starting budget; career levels add more skill points.
+- Career hub with Core, Physical, Specialty, Mental, and X-Factor-style upgrade paths.
+- Locker room with jersey, helmet, glove, cleat colors, visor, and XP-gated cosmetic finishes.
+- Online room lobby with Blue/Red squads, ready-up, room codes, and a solo START MATCH option.
+- 3v3 matches with five CPU fill-ins when playing solo.
+- Offensive play calls: Quick Slants, Deep Routes, and QB Draw (buttons or keys 1/2/3).
+- Down-and-distance, first downs, turnovers on downs, interceptions, touchdowns, stamina, and a three-minute match clock.
+- Player stats, position-based objectives, post-game grades, XP rewards, and browser-local career totals.
+- Third-person follow camera, movement, sprinting, passing, catching, tackling, and simple player run cycles.
+- Player build, XP, and career totals are stored in browser local storage.
 
 ## Controls
 - WASD: move relative to the third-person camera
@@ -18,9 +24,10 @@ A browser-based third-person arcade football prototype with online room multipla
 - Space: throw when carrying the ball
 - Q: recover a loose ball
 - E: tackle a nearby opposing ball carrier
+- 1 / 2 / 3: choose Quick Slants / Deep Routes / QB Draw
 
 ## Online play
-Open the public game, choose a room code under MATCH, and connect. Share the exact same room code with friends. Players are automatically balanced between Blue and Red. A game starts when both teams have a ready player; CPU players fill empty slots to make each side 3v3.
+Open the public game, choose a room code under MATCH, and connect. Share the exact same room code with friends. Players are automatically balanced between Blue and Red. When both teams have a ready player, the match starts. To play alone, click START MATCH; CPU players fill the open slots to create a 3v3 game.
 
 ## Local development
 ```bash
@@ -31,4 +38,4 @@ python3 -m venv .venv
 Then open http://127.0.0.1:10000 (or the port printed by the server).
 
 ## Current limitations
-This is still an early original prototype, not a recreation of Madden. It does not yet have full NFL downs/first-down rules, play selection and route trees, blocking, player animations, a proper stadium/crowd presentation, account-based cloud saves, ranked matchmaking, or a full gear catalog. CPU teammates use simple movement and pursuit behavior.
+This is an original prototype, not a recreation of Madden and does not use EA assets or code. It is not yet at Madden's visual or gameplay fidelity. It still needs full blocking and collision logic, more complete position-specific mechanics, deeper route trees and defensive assignments, tackle/catch animations, stadium and crowd presentation, account-based cloud saves, ranked matchmaking, and a broader gear catalog. CPU teammates use lightweight route and pursuit behavior.
