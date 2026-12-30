@@ -191,6 +191,10 @@ async def websocket_endpoint(ws: WebSocket, room_id: str):
     room = rooms.setdefault(code, Room(code))
     pid = uuid.uuid4().hex[:8]
     async with room.lock:
+        if room.phase != "lobby":
+            await ws.send_text(json.dumps({"type":"error","message":"This match has already started. Join a new room for the next game."}))
+            await ws.close()
+            return
         if len(room.clients) >= MAX_PLAYERS:
             await ws.send_text(json.dumps({"type":"error","message":"This lobby is full (6/6)."}))
             await ws.close()
