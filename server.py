@@ -29,6 +29,10 @@ class Room:
         for pid in dead:
             self.clients.pop(pid, None); self.players.pop(pid, None)
 
+@app.get("/healthz")
+async def healthz():
+    return {"status": "ok"}
+
 @app.get("/")
 async def home():
     return HTMLResponse((ROOT / "static" / "index.html").read_text())
@@ -93,3 +97,8 @@ async def websocket_endpoint(ws: WebSocket, room_id: str):
             room.clients.pop(pid,None); room.players.pop(pid,None)
             if room.ball["holder"] == pid: room.ball["holder"] = None
         await room.send_all()
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", "10000")))
