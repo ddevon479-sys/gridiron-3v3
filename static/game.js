@@ -72,6 +72,11 @@ function initGame(){
     let tex=new THREE.CanvasTexture(cv);let mesh=new THREE.Mesh(new THREE.PlaneGeometry(width,height),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:THREE.DoubleSide}));
     mesh.rotation.x=-Math.PI/2;mesh.rotation.z=rot;mesh.position.set(x,.055,z);scene.add(mesh);return mesh
   }
+  function boardText(text,z,side){
+    let cv=document.createElement('canvas');cv.width=512;cv.height=128;let ctx=cv.getContext('2d');ctx.fillStyle='#ffffff';ctx.font='900 76px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,66);
+    let tex=new THREE.CanvasTexture(cv),mesh=new THREE.Mesh(new THREE.PlaneGeometry(6,1.3),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:THREE.DoubleSide}));
+    mesh.position.set(0,5.5,z);mesh.rotation.y=side===1?Math.PI:0;scene.add(mesh);return mesh
+  }
   let turf=new THREE.Mesh(new THREE.PlaneGeometry(70,42),mat(0x1c5537));turf.rotation.x=-Math.PI/2;turf.receiveShadow=true;scene.add(turf);
   // Alternate turf bands make the yardage easier to read.
   for(let x=-22;x<24;x+=8){let stripe=new THREE.Mesh(new THREE.PlaneGeometry(4,20),new THREE.MeshBasicMaterial({color:0x2b6843,transparent:true,opacity:.22}));stripe.rotation.x=-Math.PI/2;stripe.position.set(x+2,.012,0);scene.add(stripe)}
@@ -93,7 +98,7 @@ function initGame(){
     crowd.instanceMatrix.needsUpdate=true;if(crowd.instanceColor)crowd.instanceColor.needsUpdate=true;scene.add(crowd);
     box(56,.35,.35,0x506477,0,4.3,side*15.7);
     for(let x of [-22,22]){cylinder(.12,.18,8,0x27394d,x,4,side*16);let lamp=new THREE.PointLight(0xeaf5ff,1.1,32);lamp.position.set(x,8.1,side*15.5);scene.add(lamp)}
-    box(8,2.7,.8,0x101d2b,0,5.5,side*16.3);flatText('GRIDIRON',0,side*16.0,0xffffff,6,.9,0);
+    box(8,2.7,.8,0x101d2b,0,5.5,side*16.3);boardText('GRIDIRON',side*15.86,side);
   }
   ball=new THREE.Mesh(new THREE.SphereGeometry(.28,18,12),mat(0x9a4c1e,.8));ball.scale.set(1.45,.72,.72);scene.add(ball);
   window.addEventListener('resize',resize);window.addEventListener('keydown',keydown);window.addEventListener('keyup',keyup);
