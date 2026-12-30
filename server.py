@@ -119,7 +119,7 @@ class Room:
                 self.players[bot_id] = {
                     "id":bot_id,"name":f"CPU {('BLUE' if team==0 else 'RED')} {slot+1}",
                     "number":80+slot,"team":team,"position":"WR" if slot else "CB",
-                    "x":(-9 if team==0 else 9),"z":(slot-1)*4.0,"yaw":0,
+                    "x":(-9 if team==0 else 9),"z":(slot-1)*4.0,"yaw":math.pi/2 if team==0 else -math.pi/2,
                     "color":"#2879e8" if team==0 else "#e34c4c","helmet":"#f1f4f8",
                     "helmetStyle":"standard","cleatStyle":"standard","visor":"clear",
                     "gloves":"#ffffff","cleats":"#222222","attributes":{
