@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GRIDIRON 3v3</title><link rel="stylesheet" href="/static/style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head><body>
+<div id="creator" class="screen">
+  <div class="brand">GRIDIRON <span>3V3</span></div>
+  <div class="creator-layout">
+    <section class="panel">
+      <div class="eyebrow">PLAYER CREATOR / ROOKIE CLASS</div><h1>Build your player.</h1>
+      <p class="muted">Create your look, then enter the online 3v3 lobby.</p>
+      <label>PLAYER NAME<input id="name" maxlength="16" value="Rookie"></label>
+      <div class="two">
+        <label>JERSEY NUMBER<input id="number" type="number" min="0" max="99" value="7"></label>
+        <label>POSITION<select id="position"><option>QB</option><option>WR</option><option>DB</option></select></label>
+      </div>
+      <label>JERSEY COLOR<input id="color" type="color" value="#2478e8"></label>
+      <div class="two">
+        <label>HELMET COLOR<input id="helmet" type="color" value="#eeeeee"></label>
+        <label>GLOVE COLOR<input id="gloves" type="color" value="#ffffff"></label>
+      </div>
+      <div class="two">
+        <label>CLEAT COLOR<input id="cleats" type="color" value="#222222"></label>
+        <label>VISOR<select id="visor"><option value="clear">Clear</option><option value="smoke">Smoke</option><option value="mirror">Mirrored</option></select></label>
+      </div>
+      <label>ONLINE ROOM CODE<input id="room" maxlength="20" value="OPEN-GAME"></label>
+      <button id="play">ENTER ONLINE MATCH <b>→</b></button>
+      <p class="tiny">Share the room code with friends. Up to 6 players can join the same room.</p>
+    </section>
+    <section class="preview panel">
+      <div class="eyebrow">YOUR ATHLETE</div><div id="avatar"></div>
+      <div class="preview-name" id="previewName">ROOKIE <small>#7</small></div>
+      <div class="muted">CUSTOM LOADOUT · 3V3 FOOTBALL</div>
+      <div class="gear-row"><span>HELMET</span><span>JERSEY</span><span>GLOVES</span><span>CLEATS</span></div>
+    </section>
+  </div>
+</div>
+<div id="game" class="hidden">
+  <div class="hud"><div class="hud-brand">GRIDIRON <b>3V3</b></div><div class="score"><span id="blueScore">0</span><small>—</small><span id="redScore">0</span></div><div class="roomtag">ROOM <b id="roomLabel">OPEN-GAME</b></div></div>
+  <div id="stage"></div>
+  <div class="bottom-hud"><div><b id="status">CONNECTING...</b><small id="players">0 / 6 PLAYERS</small></div><div class="controls">WASD MOVE <i>·</i> SHIFT SPRINT <i>·</i> SPACE PASS <i>·</i> E TACKLE <i>·</i> Q CATCH</div><button id="back">EXIT</button></div>
+  <div id="toast"></div>
+</div>
+<script type="module" src="/static/game.js"></script>
+</body></html>
