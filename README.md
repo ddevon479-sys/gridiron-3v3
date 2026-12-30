@@ -1,36 +1,34 @@
-# GRIDIRON 3v3 — playable prototype
+# GRIDIRON 3V3
 
-A browser-based third-person 3v3 football prototype with a player creator and WebSocket room multiplayer.
+A browser-based third-person arcade football prototype with online room multiplayer.
 
-## Run on Chromebook / Linux
-
-From the extracted folder:
-
-```bash
-python3 -m venv .venv
-.venv/bin/pip install fastapi "uvicorn[standard]"
-.venv/bin/python server.py
-```
-
-Then open `http://127.0.0.1:8000`.
-
-If `python3` is missing on Debian/ChromeOS:
-```bash
-sudo apt update && sudo apt install -y python3 python3-venv
-```
-
-## Play online with friends
-Everyone must be able to reach the same server address. For testing on your home Wi-Fi, run the server on the Chromebook and have friends open `http://CHROMEBOOK-LAN-IP:8000`. Use the same room code. For friends outside your home, deploy the app to a public host with WebSocket support and HTTPS/WSS.
+## Current features
+- Player creator: name, jersey number, QB/WR/DB position, and play-style presets.
+- Attribute builder: speed, arm power, hands, coverage, and tackling with a 20-point budget.
+- Locker room: jersey/helmet/glove/cleat colors, visor choices, and XP-gated helmet/cleat finishes.
+- Online pre-game lobby with Blue and Red squads, ready-up, and room codes.
+- 3v3 matches: human players plus CPU teammates filling open slots.
+- Server-authoritative movement, sprint/stamina, ball flight, catches/interceptions, tackles, touchdown scoring, and a match clock.
+- Player build and XP are stored in the browser's local storage.
 
 ## Controls
-- WASD: move
-- Shift: sprint
-- Space: pass (when holding the ball)
-- E: tackle nearby opposing ball carrier
-- Q: catch a loose ball
+- WASD: move relative to the third-person camera
+- Shift: sprint (drains stamina)
+- Drag mouse horizontally: rotate camera / throwing aim
+- Space: throw when carrying the ball
+- Q: recover a loose ball
+- E: tackle a nearby opposing ball carrier
 
-## Prototype notes
-- Six player slots are shared per room; each connected browser controls one player.
-- The prototype currently includes the creator, third-person field view, room multiplayer, ball possession, passing and tackling.
-- It is an early gameplay foundation: AI fill, full scoring/downs/rules, animations, advanced character meshes and persistent unlock progression are not implemented yet.
-- Three.js is loaded from jsDelivr and Google Fonts from Google Fonts, so the browser needs internet access.
+## Online play
+Open the public game, choose a room code under MATCH, and connect. Share the exact same room code with friends. Players are automatically balanced between Blue and Red. A game starts when both teams have a ready player; CPU players fill empty slots to make each side 3v3.
+
+## Local development
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python server.py
+```
+Then open http://127.0.0.1:10000 (or the port printed by the server).
+
+## Current limitations
+This is still an early original prototype, not a recreation of Madden. It does not yet have full NFL downs/first-down rules, play selection and route trees, blocking, player animations, a proper stadium/crowd presentation, account-based cloud saves, ranked matchmaking, or a full gear catalog. CPU teammates use simple movement and pursuit behavior.
