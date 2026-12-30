@@ -28,3 +28,6 @@
 
 #desktopControls{position:absolute;z-index:7;left:18px;right:18px;bottom:92px;display:flex;align-items:end;justify-content:space-between;pointer-events:none}.dpad,.action-buttons{pointer-events:auto}.dpad{display:grid;justify-items:center;gap:4px}.dpad>div{display:flex;gap:4px}.dpad button,.action-buttons button{background:#071522d9;color:#f4f8fb;border:1px solid #a9c2d444;border-radius:7px;min-width:40px;min-height:36px;font-size:12px}.dpad button:active,.action-buttons button:active{background:#1d5b49;border-color:var(--mint)}.action-buttons{display:flex;gap:6px}.action-buttons button{padding:9px 12px;font-size:9px;letter-spacing:.8px}.action-buttons button:first-child{background:#174838;border-color:#67e2af;color:#67e2af}
 @media(max-width:600px){#desktopControls{display:none}}
+
+.scoreboard small{font-size:18px;font-weight:900;text-shadow:0 2px 8px #000}.scoreboard #downDistance{font-size:15px;color:var(--mint)}.scoreboard #gameClock{font-size:18px;color:#fff}
+.exit-bottom{background:#23384c;color:#f5f7fb;border:1px solid #526a80;padding:10px 14px;border-radius:7px;font-size:9px;letter-spacing:.8px}
