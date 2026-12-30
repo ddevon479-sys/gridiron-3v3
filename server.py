@@ -150,7 +150,7 @@ async def websocket_endpoint(ws: WebSocket, room_id: str):
         team = 0 if sum(p["team"]==0 for p in room.players.values()) <= sum(p["team"]==1 for p in room.players.values()) else 1
         player = {"id":pid,"name":"Rookie","number":7,"team":team,"position":"WR",
                   "x":-9 if team==0 else 9,"z":0.0,"yaw":0,"color":"#2879e8" if team==0 else "#e34c4c",
-                  "helmet":"#f1f4f8","visor":"clear","gloves":"#ffffff","cleats":"#222222",
+                  "helmet":"#f1f4f8","helmetStyle":"standard","cleatStyle":"standard","visor":"clear","gloves":"#ffffff","cleats":"#222222",
                   "attributes":dict(DEFAULT_STATS),"stamina":100.0,"hasBall":False,"ready":False,
                   "stun":0.0,"input":{"x":0.0,"z":0.0,"sprint":False}}
         room.clients[pid]=ws
@@ -171,7 +171,7 @@ async def websocket_endpoint(ws: WebSocket, room_id: str):
                     p["name"]=clean_name(data.get("name"))
                     p["number"]=max(0,min(99,int(data.get("number",7))))
                     p["position"]=data.get("position","WR") if data.get("position") in ("QB","WR","DB") else "WR"
-                    for key in ("color","helmet","visor","gloves","cleats"):
+                    for key in ("color","helmet","helmetStyle","cleatStyle","visor","gloves","cleats"):
                         if isinstance(data.get(key),str): p[key]=data[key][:24]
                     stats=data.get("attributes",{})
                     if isinstance(stats,dict):
