@@ -89,6 +89,7 @@ class Room:
                             p["yaw"] = math.atan2(dx, -dz)
                     b = self.ball
                     if b["flight"]:
+                        b["age"] = b.get("age", 0.0) + dt
                         b["x"] += b["vx"]*dt
                         b["z"] += b["vz"]*dt
                         b["y"] += b["vy"]*dt
@@ -102,7 +103,7 @@ class Room:
                             self.message = "Incomplete pass. Loose ball!"
                         # Automatic catch window: receiver must be close to the ball in the air.
                         for p in self.players.values():
-                            if b["flight"] and p["attributes"]["catching"] >= 1:
+                            if b["flight"] and b["age"] > .18 and (p["id"] != b.get("thrower") or b["age"] > .65) and p["attributes"]["catching"] >= 1:
                                 dist = math.sqrt((p["x"]-b["x"])**2 + (p["z"]-b["z"])**2)
                                 reach = 1.35 + p["attributes"]["catching"]*.055
                                 if dist < reach and .45 <= b["y"] <= 3.4:
@@ -194,7 +195,7 @@ async def websocket_endpoint(ws: WebSocket, room_id: str):
                     power=p["attributes"]["throwPower"]
                     room.ball.update({"holder":None,"flight":True,"x":p["x"],"z":p["z"],"y":1.65,
                                       "vx":ax/length*(17+power*.9),"vz":az/length*(17+power*.9),
-                                      "vy":4.2+power*.17})
+                                      "vy":4.2+power*.17,"thrower":pid,"age":0.0})
                     p["hasBall"]=False
                     room.message=f"{p['name']} threw the ball!"
                 elif action=="tackle" and room.phase=="live":
