@@ -1,45 +1,22 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GRIDIRON 3v3</title><link rel="stylesheet" href="/static/style.css">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-</head><body>
-<div id="creator" class="screen">
-  <div class="brand">GRIDIRON <span>3V3</span></div>
-  <div class="creator-layout">
-    <section class="panel">
-      <div class="eyebrow">PLAYER CREATOR / ROOKIE CLASS</div><h1>Build your player.</h1>
-      <p class="muted">Create your look, then enter the online 3v3 lobby.</p>
-      <label>PLAYER NAME<input id="name" maxlength="16" value="Rookie"></label>
-      <div class="two">
-        <label>JERSEY NUMBER<input id="number" type="number" min="0" max="99" value="7"></label>
-        <label>POSITION<select id="position"><option>QB</option><option>WR</option><option>DB</option></select></label>
-      </div>
-      <label>JERSEY COLOR<input id="color" type="color" value="#2478e8"></label>
-      <div class="two">
-        <label>HELMET COLOR<input id="helmet" type="color" value="#eeeeee"></label>
-        <label>GLOVE COLOR<input id="gloves" type="color" value="#ffffff"></label>
-      </div>
-      <div class="two">
-        <label>CLEAT COLOR<input id="cleats" type="color" value="#222222"></label>
-        <label>VISOR<select id="visor"><option value="clear">Clear</option><option value="smoke">Smoke</option><option value="mirror">Mirrored</option></select></label>
-      </div>
-      <label>ONLINE ROOM CODE<input id="room" maxlength="20" value="OPEN-GAME"></label>
-      <button id="play">ENTER ONLINE MATCH <b>→</b></button>
-      <p class="tiny">Share the room code with friends. Up to 6 players can join the same room.</p>
-    </section>
-    <section class="preview panel">
-      <div class="eyebrow">YOUR ATHLETE</div><div id="avatar"></div>
-      <div class="preview-name" id="previewName">ROOKIE <small>#7</small></div>
-      <div class="muted">CUSTOM LOADOUT · 3V3 FOOTBALL</div>
-      <div class="gear-row"><span>HELMET</span><span>JERSEY</span><span>GLOVES</span><span>CLEATS</span></div>
-    </section>
-  </div>
-</div>
-<div id="game" class="hidden">
-  <div class="hud"><div class="hud-brand">GRIDIRON <b>3V3</b></div><div class="score"><span id="blueScore">0</span><small>—</small><span id="redScore">0</span></div><div class="roomtag">ROOM <b id="roomLabel">OPEN-GAME</b></div></div>
-  <div id="stage"></div>
-  <div class="bottom-hud"><div><b id="status">CONNECTING...</b><small id="players">0 / 6 PLAYERS</small></div><div class="controls">WASD MOVE <i>·</i> SHIFT SPRINT <i>·</i> SPACE PASS <i>·</i> E TACKLE <i>·</i> Q CATCH</div><button id="back">EXIT</button></div>
-  <div id="toast"></div>
-</div>
-<script type="module" src="/static/game.js"></script>
-</body></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GRIDIRON 3V3</title>
+<link rel="stylesheet" href="/static/style.css"><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script></head><body>
+<div id="app">
+<header class="topbar"><div class="brand">GRIDIRON <b>3V3</b></div><div class="online-pill"><i></i> ONLINE CLUB</div></header>
+<main id="lobby" class="lobby">
+<aside class="sidebar"><div class="eyebrow">YOUR FRANCHISE</div><h1>BUILD YOUR<br><em>LEGACY.</em></h1><p class="sub">Create your athlete. Build your playstyle. Own the field.</p>
+<nav class="tabs"><button class="tab active" data-tab="player">PLAYER</button><button class="tab" data-tab="attributes">ATTRIBUTES</button><button class="tab" data-tab="gear">GEAR</button><button class="tab" data-tab="match">MATCH</button></nav>
+<section class="tab-panel" id="tab-player">
+<label>PLAYER NAME<input id="name" maxlength="16" value="Rookie"></label>
+<div class="two"><label>JERSEY #<input id="number" type="number" min="0" max="99" value="7"></label><label>POSITION<select id="position"><option value="QB">QUARTERBACK</option><option value="WR" selected>WIDE RECEIVER</option><option value="DB">DEFENSIVE BACK</option></select></label></div>
+<label>PLAY STYLE<select id="archetype"><option value="balanced">Balanced playmaker</option><option value="speedster">Speedster</option><option value="gunslinger">Gunslinger</option><option value="shutdown">Shutdown defender</option></select></label>
+</section>
+<section class="tab-panel hidden" id="tab-attributes"><div class="panel-head"><div><div class="eyebrow">PLAYER DEVELOPMENT</div><h2>ATTRIBUTE BUILD</h2></div><div class="points"><b id="pointsLeft">20</b><small>POINTS LEFT</small></div></div><p class="hint">Spend 20 upgrade points. Every attribute starts at 1 and caps at 10.</p><div id="attributeRows"></div><button class="secondary" id="resetStats">RESET BUILD</button></section>
+<section class="tab-panel hidden" id="tab-gear"><div class="eyebrow">CUSTOMIZE YOUR LOOK</div><h2>LOCKER ROOM</h2><div class="two"><label>JERSEY COLOR<input id="color" type="color" value="#2879e8"></label><label>HELMET<input id="helmet" type="color" value="#f1f4f8"></label><label>GLOVES<input id="gloves" type="color" value="#ffffff"></label><label>CLEATS<input id="cleats" type="color" value="#222222"></label></div><label>VISOR<select id="visor"><option value="clear">Clear</option><option value="smoke">Smoke</option><option value="mirror">Mirrored</option></select></label><div class="unlock-note">GEAR UNLOCKS · Earn XP and unlock new looks as progression is added.</div></section>
+<section class="tab-panel hidden" id="tab-match"><div class="eyebrow">ONLINE PLAY</div><h2>FIND YOUR GAME</h2><label>ROOM CODE<input id="room" maxlength="20" value="OPEN-GAME"></label><div class="team-pick"><button id="blueTeam" class="team selected">BLUE TEAM <span id="blueCount">0/3</span></button><button id="redTeam" class="team">RED TEAM <span id="redCount">0/3</span></button></div><p class="hint">Share your room code with friends. Each side has three player slots.</p><button id="connect" class="primary">CONNECT TO LOBBY →</button></section>
+</aside>
+<section class="showcase"><div class="showcase-top"><span>ATHLETE PREVIEW</span><span>ROOKIE CIRCUIT / SEASON 01</span></div><div id="avatarStage"></div><div class="athlete-card"><div><div class="eyebrow">YOUR ATHLETE</div><h2 id="previewName">ROOKIE <small>#7</small></h2><p id="previewPosition">WIDE RECEIVER · BALANCED PLAYMAKER</p></div><div class="ovr"><b id="ovr">75</b><small>OVR</small></div></div><div class="mini-stats" id="miniStats"></div></section>
+<section id="onlinePanel" class="online-panel hidden"><div class="panel-head"><div><div class="eyebrow">MULTIPLAYER HUB</div><h2>PRE-GAME LOBBY</h2></div><div class="room-badge">ROOM <b id="roomLabel">OPEN-GAME</b></div></div><div class="lobby-status" id="lobbyStatus">Connecting to the lobby…</div><div class="teams"><div class="roster"><div class="roster-title blue">BLUE SQUAD <b id="blueRosterCount">0/3</b></div><div id="blueRoster"></div></div><div class="roster"><div class="roster-title red">RED SQUAD <b id="redRosterCount">0/3</b></div><div id="redRoster"></div></div></div><div class="lobby-actions"><button id="ready" class="primary">READY UP</button><button id="startMatch" class="secondary">START MATCH</button><button id="disconnect" class="secondary">LEAVE</button></div><div class="hint">A match starts when both teams have a ready player. Start Match is available once both teams are represented.</div></section>
+</main>
+<section id="game" class="hidden"><div class="game-hud"><div class="brand">GRIDIRON <b>3V3</b></div><div class="scoreboard"><span>BLUE <b id="blueScore">0</b></span><small id="gameClock">2:00</small><span>RED <b id="redScore">0</b></span></div><button id="returnLobby">LOBBY</button></div><div id="stage"></div><div class="game-bottom"><div><b id="gameStatus">KICKOFF</b><small id="gamePlayers">0 PLAYERS</small></div><div class="controls">WASD MOVE · SHIFT SPRINT · SPACE THROW · Q CATCH · E TACKLE</div><div id="stamina">STAMINA <b>100%</b></div></div><div id="mobileControls"><button data-key="KeyW">▲</button><div><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div><button id="mobileThrow">THROW</button></div></section>
+</div><script type="module" src="/static/game.js"></script></body></html>
