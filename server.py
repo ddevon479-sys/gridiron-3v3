@@ -353,11 +353,25 @@ async def websocket_endpoint(ws: WebSocket, room_id: str):
                     power=p["attributes"]["throwPower"]
                     p.setdefault("stats", {}).setdefault("passes", 0)
                     p["stats"]["passes"] += 1
+                    target=room.players.get(data.get("target"))
+                    if target and target["team"] == p["team"] and target["id"] != pid:
+                        direction = 1 if p["team"] == 0 else -1
+                        tx = target["x"] + direction * 2.5
+                        tz = target["z"]
+                        dx, dz = tx-p["x"], tz-p["z"]
+                        distance = math.hypot(dx,dz)
+                        flight_time = max(.4,min(1.0,distance/20))
+                        vx, vz = dx/(flight_time*.92), dz/(flight_time*.92)
+                        vy = 4.9*flight_time
+                        room.message=f"{p['name']} passed to {target['name']}!"
+                    else:
+                        vx=ax/length*(17+power*.9)
+                        vz=az/length*(17+power*.9)
+                        vy=4.2+power*.17
+                        room.message=f"{p['name']} threw the ball!"
                     room.ball.update({"holder":None,"flight":True,"x":p["x"],"z":p["z"],"y":1.65,
-                                      "vx":ax/length*(17+power*.9),"vz":az/length*(17+power*.9),
-                                      "vy":4.2+power*.17,"thrower":pid,"age":0.0})
+                                      "vx":vx,"vz":vz,"vy":vy,"thrower":pid,"age":0.0})
                     p["hasBall"]=False
-                    room.message=f"{p['name']} threw the ball!"
                 elif action=="tackle" and room.phase=="live":
                     room.clock_running = True
                     holder=room.players.get(room.ball["holder"])
