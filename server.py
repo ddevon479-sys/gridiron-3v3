@@ -237,7 +237,7 @@ class Room:
                                     break
                         if abs(b["x"]) > FIELD_X+3 or abs(b["z"]) > FIELD_Z+3:
                             b["flight"] = False
-                            self.message = "Pass out of bounds."
+                            self.end_play(self.line_of_scrimmage, "PASS OUT OF BOUNDS")
                     holder = self.players.get(b["holder"])
                     if holder:
                         b["x"], b["z"], b["y"] = holder["x"]+.32, holder["z"], 1.65
