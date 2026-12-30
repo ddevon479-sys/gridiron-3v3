@@ -236,11 +236,11 @@ async def websocket_endpoint(ws: WebSocket, room_id: str):
                     p["ready"]=bool(data.get("ready",True))
                     ready=[q for q in room.players.values() if q["ready"]]
                     teams={q["team"] for q in ready}
-                    if len(ready)>=2 and teams=={0,1}: room.begin_game()
+                    if len(ready)>=1: room.begin_game()
                     else: room.message="Waiting for at least one ready player on each team."
                 elif action=="start" and room.phase=="lobby":
-                    if len(room.players)>=2 and len({q["team"] for q in room.players.values()})==2: room.begin_game()
-                    else: room.message="Need at least one player on each team to start."
+                    if len(room.players)>=1: room.begin_game()
+                    else: room.message="Join the lobby to start a game."
                 elif action=="input" and room.phase=="live":
                     p["input"]={"x":max(-1,min(1,float(data.get("x",0)))),"z":max(-1,min(1,float(data.get("z",0)))),"sprint":bool(data.get("sprint",False))}
                 elif action=="throw" and room.phase=="live" and room.ball["holder"]==pid:
