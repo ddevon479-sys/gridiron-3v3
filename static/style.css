@@ -31,3 +31,17 @@
 
 .scoreboard small{font-size:18px;font-weight:900;text-shadow:0 2px 8px #000}.scoreboard #downDistance{font-size:15px;color:var(--mint)}.scoreboard #gameClock{font-size:18px;color:#fff}
 .exit-bottom{background:#23384c;color:#f5f7fb;border:1px solid #526a80;padding:10px 14px;border-radius:7px;font-size:9px;letter-spacing:.8px}
+
+#game{position:fixed;top:76px;left:0;right:0;bottom:0;z-index:20;overflow:hidden;background:#07131d}
+#stage{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+#stage canvas{width:100%;height:100%;display:block}
+#game .game-hud{position:absolute;top:0;left:0;right:0;z-index:30;height:72px;background:linear-gradient(#07101bf5,#07101bcc);pointer-events:none}
+#game .game-hud>*{pointer-events:auto}
+#game .scoreboard{background:#081521e8;border:1px solid #ffffff2b;border-radius:9px;padding:9px 18px;gap:20px;box-shadow:0 6px 20px #0008}
+#game .game-bottom{z-index:30}
+#game #desktopControls{z-index:20}
+#game #mobileControls{z-index:20}
+#game .post-game{z-index:40}
+.rotate-preview{display:flex;align-items:center;gap:12px;margin:8px 0 12px;background:#172b3e;color:#eaf4fa;border:1px solid #3c566e;padding:9px 12px;border-radius:7px;font-size:9px;letter-spacing:1px}.rotate-preview small{color:var(--mint);font-size:8px}
+#avatarStage{cursor:grab}#avatarStage:active{cursor:grabbing}
+@media(max-width:600px){#game{top:64px}.game-hud{height:60px}.scoreboard{gap:6px;padding:6px}.scoreboard small{font-size:12px!important}}
