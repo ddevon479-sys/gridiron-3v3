@@ -27,7 +27,7 @@ class Room:
         self.possession = 0
         self.down = 1
         self.yards_to_go = 10.0
-        self.line_of_scrimmage = -15.0
+        self.line_of_scrimmage = -8.0
         self.play_call = "quick_slants"
         self.ball = {"x": 0.0, "z": 0.0, "y": 0.7, "vx": 0.0, "vz": 0.0, "vy": 0.0, "holder": None, "flight": False}
         self.message = "Build your player, pick a position, and ready up."
@@ -55,7 +55,7 @@ class Room:
         self.possession = team
         self.down = 1
         self.yards_to_go = 10.0
-        self.line_of_scrimmage = -15.0 if team == 0 else 15.0
+        self.line_of_scrimmage = -8.0 if team == 0 else 8.0
         for p in self.players.values(): p["hasBall"] = False
         self.ball = {"x": self.line_of_scrimmage, "z": 0.0, "y": 1.65,
                      "vx": 0.0, "vz": 0.0, "vy": 0.0, "holder": None, "flight": False}
@@ -104,6 +104,8 @@ class Room:
         self.phase = "live"
         self.clock = 180.0
         self.score = [0, 0]
+        for player in self.players.values():
+            if not player.get("isBot"): player["ready"] = True
         self.message = "KICKOFF! Get open and move the ball."
         # Fill empty slots with lightweight CPU teammates so every match is 3v3.
         for team in (0, 1):
@@ -168,6 +170,7 @@ class Room:
                         length = math.hypot(dx, dz)
                         if length > 0 and p["stun"] <= 0:
                             speed = 6.6 + (p["attributes"]["speed"]-5)*.42
+                            if p.get("isBot"): speed *= .88
                             if p["input"]["sprint"] and p["stamina"] > 0:
                                 speed *= 1.42
                                 p["stamina"] = max(0, p["stamina"]-22*dt)
@@ -180,7 +183,7 @@ class Room:
                     if carrier and carrier["stun"] <= 0:
                         for defender in self.players.values():
                             if defender.get("isBot") and defender["team"] != carrier["team"] and defender["stun"] <= 0:
-                                if math.hypot(defender["x"]-carrier["x"],defender["z"]-carrier["z"]) < 1.95:
+                                if math.hypot(defender["x"]-carrier["x"],defender["z"]-carrier["z"]) < 2.75:
                                     carrier["stun"] = .55
                                     defender["stun"] = .9
                                     defender.setdefault("stats", {}).setdefault("tackles", 0)
