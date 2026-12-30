@@ -22,6 +22,7 @@ class Room:
         self.clients = {}
         self.players = {}
         self.phase = "lobby"
+        self.clock_running = False
         self.clock = 180.0
         self.score = [0, 0]
         self.possession = 0
@@ -38,7 +39,7 @@ class Room:
     def snapshot(self):
         return {"type":"state","phase":self.phase,"clock":self.clock,"score":self.score,
                 "players":self.players,"ball":self.ball,"message":self.message,
-                "possession":self.possession,"down":self.down,"yardsToGo":self.yards_to_go,
+                "possession":self.possession,"down":self.down,"yardsToGo":self.yards_to_go,"clockRunning":self.clock_running,
                 "lineOfScrimmage":self.line_of_scrimmage,"playCall":self.play_call}
 
     async def broadcast(self):
@@ -103,10 +104,11 @@ class Room:
         if self.phase != "lobby": return
         self.phase = "live"
         self.clock = 180.0
+        self.clock_running = False
         self.score = [0, 0]
         for player in self.players.values():
             if not player.get("isBot"): player["ready"] = True
-        self.message = "KICKOFF! Get open and move the ball."
+        self.message = "READY FOR SNAP — MOVE OR PRESS START PLAY."
         # Fill empty slots with lightweight CPU teammates so every match is 3v3.
         for team in (0, 1):
             humans = [p for p in self.players.values() if p["team"] == team and not p.get("isBot")]
@@ -136,7 +138,7 @@ class Room:
             dt = min(.06, now - self.last_tick)
             self.last_tick = now
             async with self.lock:
-                if self.phase == "live":
+                if self.phase == "live" and self.clock_running:
                     self.clock -= dt
                     holder_now = self.players.get(self.ball["holder"])
                     for p in self.players.values():
@@ -329,9 +331,19 @@ async def websocket_endpoint(ws: WebSocket, room_id: str):
                         room.message = {"quick_slants":"PLAY CALL: QUICK SLANTS",
                                         "deep_routes":"PLAY CALL: DEEP ROUTES",
                                         "qb_draw":"PLAY CALL: QB DRAW"}[play]
+                elif action=="snap" and room.phase=="live":
+                    room.clock_running = True
+                    room.message = "PLAY LIVE"
                 elif action=="input" and room.phase=="live":
-                    p["input"]={"x":max(-1,min(1,float(data.get("x",0)))),"z":max(-1,min(1,float(data.get("z",0)))),"sprint":bool(data.get("sprint",False))}
+                    ix=max(-1,min(1,float(data.get("x",0))))
+                    iz=max(-1,min(1,float(data.get("z",0))))
+                    sprint=bool(data.get("sprint",False))
+                    p["input"]={"x":ix,"z":iz,"sprint":sprint}
+                    if not room.clock_running and (abs(ix)>.05 or abs(iz)>.05 or sprint):
+                        room.clock_running = True
+                        room.message = "PLAY LIVE"
                 elif action=="throw" and room.phase=="live" and room.ball["holder"]==pid:
+                    room.clock_running = True
                     aim=data.get("aim",{})
                     ax=max(-1,min(1,float(aim.get("x",0)))); az=max(-1,min(1,float(aim.get("z",-1))))
                     length=math.hypot(ax,az) or 1
@@ -344,6 +356,7 @@ async def websocket_endpoint(ws: WebSocket, room_id: str):
                     p["hasBall"]=False
                     room.message=f"{p['name']} threw the ball!"
                 elif action=="tackle" and room.phase=="live":
+                    room.clock_running = True
                     holder=room.players.get(room.ball["holder"])
                     if holder and holder["team"]!=p["team"]:
                         dist=math.hypot(holder["x"]-p["x"],holder["z"]-p["z"])
@@ -354,6 +367,7 @@ async def websocket_endpoint(ws: WebSocket, room_id: str):
                             p["stats"]["tackles"] += 1
                             room.end_play(holder["x"], f"{p['name']} made the tackle!")
                 elif action=="catch" and room.phase=="live" and room.ball["holder"] is None:
+                    room.clock_running = True
                     b=room.ball
                     if math.hypot(p["x"]-b["x"],p["z"]-b["z"])<2.0:
                         b.update({"holder":pid,"flight":False,"vx":0,"vz":0,"vy":0})
