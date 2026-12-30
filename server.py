@@ -154,7 +154,7 @@ async def websocket_endpoint(ws: WebSocket, room_id: str):
         if not room.loop_started:
             room.loop_started=True
             asyncio.create_task(room.game_loop())
-    await ws.send_text(json.dumps({"type":"welcome","id":pid,"room":code}))
+    await ws.send_text(json.dumps({"type":"welcome","id":pid,"room":code,"team":team}))
     await room.broadcast()
     try:
         while True:
