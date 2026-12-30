@@ -86,7 +86,7 @@ class Room:
                             else: p["stamina"] = min(100, p["stamina"]+13*dt)
                             p["x"] = max(-FIELD_X, min(FIELD_X, p["x"] + dx/length*speed*dt))
                             p["z"] = max(-FIELD_Z, min(FIELD_Z, p["z"] + dz/length*speed*dt))
-                            p["yaw"] = math.atan2(dx, -dz)
+                            p["yaw"] = math.atan2(-dx, -dz)
                     b = self.ball
                     if b["flight"]:
                         b["age"] = b.get("age", 0.0) + dt
