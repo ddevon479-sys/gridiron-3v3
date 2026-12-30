@@ -14,7 +14,7 @@ An original browser-based 3v3 arcade football game inspired by the player creati
 - Offensive play calls: Quick Slants, Deep Routes, and QB Draw (buttons or keys 1/2/3).
 - Down-and-distance, first downs, turnovers on downs, interceptions, touchdowns, stamina, and a three-minute match clock.
 - Player stats, position-based objectives, post-game grades, XP rewards, and browser-local career totals.
-- Third-person follow camera, movement, sprinting, passing, catching, tackling, and simple player run cycles.
+- Third-person follow camera, stadium stands, crowd seating, goalposts, yard numbers, movement, sprinting, targeted passing, catching, tackling, and simple player run cycles.
 - Player build, XP, and career totals are stored in browser local storage.
 
 ## Controls
@@ -24,6 +24,10 @@ An original browser-based 3v3 arcade football game inspired by the player creati
 - Space: throw when carrying the ball
 - Q: recover a loose ball
 - E: tackle a nearby opposing ball carrier
+- Click the field once to focus keyboard controls; WASD or the on-screen D-pad moves your player
+- On-screen THROW / TACKLE / RECOVER buttons are available on desktop
+- Click START PLAY, move, or throw to snap the play; the clock stays paused before the snap
+- THROW auto-targets an open teammate; mouse-drag rotates the camera / manual aim
 - 1 / 2 / 3: choose Quick Slants / Deep Routes / QB Draw
 
 ## Online play
