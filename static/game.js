@@ -55,7 +55,52 @@ $('enterArena').onclick=()=>{ $('startScreen').classList.add('hidden');document.
 $('createAthlete').onclick=()=>{ $('startScreen').classList.add('hidden');document.querySelector('[data-tab=player]').click() };
 initPreview();updatePreview();
 function startGame(){if(!THREE){toast('3D engine did not load. Check your connection and reload the page.');return}gameOn=true;$('lobby').classList.add('hidden');$('game').classList.remove('hidden');document.body.tabIndex=0;document.body.focus();try{initGame()}catch(e){console.error('Game graphics failed to start',e);gameOn=false;$('game').classList.add('hidden');$('lobby').classList.remove('hidden');toast('3D graphics failed to start. Try reloading the page or using Chrome with hardware acceleration.')}}
-function initGame(){if(!THREE){$('gameStatus').textContent='3D ENGINE COULD NOT LOAD. RELOAD THE PAGE OR TRY ANOTHER BROWSER.';return}scene=new THREE.Scene();scene.background=new THREE.Color(0x142b25);scene.fog=new THREE.Fog(0x142b25,45,95);camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,120);renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;$('stage').appendChild(renderer.domElement);renderer.domElement.tabIndex=0;renderer.domElement.style.outline='none';renderer.domElement.focus();scene.add(new THREE.HemisphereLight(0xddeeff,0x253528,1.9));let sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-10,22,12);sun.castShadow=true;scene.add(sun);let turf=new THREE.Mesh(new THREE.PlaneGeometry(70,42),new THREE.MeshStandardMaterial({color:0x1c5537,roughness:1}));turf.rotation.x=-Math.PI/2;turf.receiveShadow=true;scene.add(turf);let lines=new THREE.Group(),white=new THREE.MeshBasicMaterial({color:0xe5eee6});scene.add(lines);function line(x,z,w,d){let m=new THREE.Mesh(new THREE.BoxGeometry(w,.025,d),white);m.position.set(x,.02,z);lines.add(m)}for(let x=-24;x<=24;x+=4)line(x,0,.075,20);line(0,-10,48,.12);line(0,10,48,.12);line(-24,0,.15,20);line(24,0,.15,20);for(let x=-20;x<=20;x+=2)line(x,0,.045,20);for(let x of [-26,26]){let z=new THREE.Mesh(new THREE.BoxGeometry(4,.04,20),new THREE.MeshStandardMaterial({color:x<0?0x153d72:0x6a202b}));z.position.set(x,.01,0);scene.add(z)}ball=new THREE.Mesh(new THREE.SphereGeometry(.28,18,12),new THREE.MeshStandardMaterial({color:0x9a4c1e,roughness:.8}));ball.scale.set(1.45,.72,.72);scene.add(ball);window.addEventListener('resize',resize);window.addEventListener('keydown',keydown);window.addEventListener('keyup',keyup);renderer.domElement.addEventListener('pointerdown',e=>{renderer.domElement.focus();drag=true;lastX=e.clientX;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(drag){cameraYaw-=(e.clientX-lastX)*.004;lastX=e.clientX}});renderer.domElement.addEventListener('pointerup',()=>drag=false);animate()}
+function initGame(){
+  if(!THREE){$('gameStatus').textContent='3D ENGINE COULD NOT LOAD. RELOAD THE PAGE OR TRY ANOTHER BROWSER.';return}
+  scene=new THREE.Scene();scene.background=new THREE.Color(0x142b25);scene.fog=new THREE.Fog(0x142b25,55,110);
+  camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,140);
+  renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;
+  $('stage').appendChild(renderer.domElement);renderer.domElement.tabIndex=0;renderer.domElement.style.outline='none';renderer.domElement.focus();
+  scene.add(new THREE.HemisphereLight(0xddeeff,0x253528,1.9));
+  let sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-10,22,12);sun.castShadow=true;scene.add(sun);
+  const mat=(color,rough=1,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
+  function box(w,h,d,color,x,y,z){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);scene.add(m);return m}
+  function cylinder(r1,r2,h,color,x,y,z){let m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,8),mat(color,.7,.15));m.position.set(x,y,z);scene.add(m);return m}
+  function flatText(text,x,z,color=0xffffff,width=10,height=1.8,rot=Math.PI/2){
+    let cv=document.createElement('canvas');cv.width=512;cv.height=128;let ctx=cv.getContext('2d');ctx.clearRect(0,0,512,128);ctx.fillStyle='#ffffff';ctx.font='900 76px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,66);
+    let tex=new THREE.CanvasTexture(cv);let mesh=new THREE.Mesh(new THREE.PlaneGeometry(width,height),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:THREE.DoubleSide}));
+    mesh.rotation.x=-Math.PI/2;mesh.rotation.z=rot;mesh.position.set(x,.055,z);scene.add(mesh);return mesh
+  }
+  let turf=new THREE.Mesh(new THREE.PlaneGeometry(70,42),mat(0x1c5537));turf.rotation.x=-Math.PI/2;turf.receiveShadow=true;scene.add(turf);
+  // Alternate turf bands make the yardage easier to read.
+  for(let x=-22;x<24;x+=8){let stripe=new THREE.Mesh(new THREE.PlaneGeometry(4,20),new THREE.MeshBasicMaterial({color:0x2b6843,transparent:true,opacity:.22}));stripe.rotation.x=-Math.PI/2;stripe.position.set(x+2,.012,0);scene.add(stripe)}
+  let lines=new THREE.Group(),white=new THREE.MeshBasicMaterial({color:0xe5eee6});scene.add(lines);
+  function line(x,z,w,d){let m=new THREE.Mesh(new THREE.BoxGeometry(w,.025,d),white);m.position.set(x,.02,z);lines.add(m)}
+  for(let x=-24;x<=24;x+=4)line(x,0,.075,20);line(0,-10,48,.12);line(0,10,48,.12);line(-24,0,.15,20);line(24,0,.15,20);
+  for(let x=-20;x<=20;x+=2)line(x,0,.045,20);
+  for(let x of [-26,26]){let z=new THREE.Mesh(new THREE.BoxGeometry(4,.04,20),mat(x<0?0x153d72:0x6a202b));z.position.set(x,.01,0);scene.add(z);flatText('GRIDIRON 3V3',x,0,0xffffff,10,1.7)}
+  for(let [x,n] of [[-16,'10'],[-8,'20'],[8,'20'],[16,'10']])for(let z of [-6,6])flatText(n,x,z,0xffffff,1.35,.9,0);
+  // Goalposts at both ends.
+  const goal=0xf1c84c;
+  for(let x of [-25.6,25.6]){cylinder(.11,.15,4.2,goal,x,2.1,0);box(.16,.16,7.6,goal,x,4.15,0);for(let z of [-3.7,3.7])cylinder(.065,.065,4.2,goal,x,6.25,z)}
+  // Low-poly stands and crowd: instanced seats keep the Chromebook workload modest.
+  const seatGeo=new THREE.BoxGeometry(.72,.4,.52),seatMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1}),palette=[0x244c6a,0x376c88,0x8d3444,0xb64a4c,0xc1cbd1,0x243548];
+  for(let side of [-1,1]){
+    box(54,1.1,.45,0x25364a,0,.55,side*12.05);
+    let rows=5,cols=36,crowd=new THREE.InstancedMesh(seatGeo,seatMat,rows*cols),dummy=new THREE.Object3D(),idx=0;
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){dummy.position.set(-25+c*1.43,1.15+r*.58,side*(12.5+r*.62));dummy.rotation.y=side===1?Math.PI:0;dummy.updateMatrix();crowd.setMatrixAt(idx,dummy.matrix);crowd.setColorAt(idx,new THREE.Color(palette[(c*3+r*5)%palette.length]));idx++}
+    crowd.instanceMatrix.needsUpdate=true;if(crowd.instanceColor)crowd.instanceColor.needsUpdate=true;scene.add(crowd);
+    box(56,.35,.35,0x506477,0,4.3,side*15.7);
+    for(let x of [-22,22]){cylinder(.12,.18,8,0x27394d,x,4,side*16);let lamp=new THREE.PointLight(0xeaf5ff,1.1,32);lamp.position.set(x,8.1,side*15.5);scene.add(lamp)}
+    box(8,2.7,.8,0x101d2b,0,5.5,side*16.3);flatText('GRIDIRON',0,side*16.0,0xffffff,6,.9,0);
+  }
+  ball=new THREE.Mesh(new THREE.SphereGeometry(.28,18,12),mat(0x9a4c1e,.8));ball.scale.set(1.45,.72,.72);scene.add(ball);
+  window.addEventListener('resize',resize);window.addEventListener('keydown',keydown);window.addEventListener('keyup',keyup);
+  renderer.domElement.addEventListener('pointerdown',e=>{renderer.domElement.focus();drag=true;lastX=e.clientX;renderer.domElement.setPointerCapture(e.pointerId)});
+  renderer.domElement.addEventListener('pointermove',e=>{if(drag){cameraYaw-=(e.clientX-lastX)*.004;lastX=e.clientX}});
+  renderer.domElement.addEventListener('pointerup',()=>drag=false);renderer.domElement.addEventListener('pointercancel',()=>drag=false);animate()
+}
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
 function keydown(e){keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.repeat)return;if(e.code==='Space')throwBall();if(e.code==='KeyE')send({type:'tackle'});if(e.code==='KeyQ')send({type:'catch'});if(e.code==='Digit1')choosePlay('quick_slants');if(e.code==='Digit2')choosePlay('deep_routes');if(e.code==='Digit3')choosePlay('qb_draw')}
 function keyup(e){keys[e.code]=false}
