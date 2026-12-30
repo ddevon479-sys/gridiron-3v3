@@ -234,10 +234,12 @@ async def websocket_endpoint(ws: WebSocket, room_id: str):
                     if team in (0,1) and sum(1 for q in room.players.values() if q["team"]==team) < 3: p["team"]=team
                 elif action=="ready" and room.phase=="lobby":
                     p["ready"]=bool(data.get("ready",True))
-                    ready=[q for q in room.players.values() if q["ready"]]
+                    ready=[q for q in room.players.values() if q["ready"] and not q.get("isBot")]
                     teams={q["team"] for q in ready}
-                    if len(ready)>=1: room.begin_game()
-                    else: room.message="Waiting for at least one ready player on each team."
+                    if teams == {0, 1}:
+                        room.begin_game()
+                    else:
+                        room.message="Waiting for a ready player on the other team. Use START MATCH to play solo with CPU opponents."
                 elif action=="start" and room.phase=="lobby":
                     if len(room.players)>=1: room.begin_game()
                     else: room.message="Join the lobby to start a game."
