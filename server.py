@@ -105,7 +105,10 @@ class Room:
                         for p in self.players.values():
                             if b["flight"] and b["age"] > .18 and (p["id"] != b.get("thrower") or b["age"] > .65) and p["attributes"]["catching"] >= 1:
                                 dist = math.sqrt((p["x"]-b["x"])**2 + (p["z"]-b["z"])**2)
-                                reach = 1.35 + p["attributes"]["catching"]*.055
+                                thrower_team = self.players.get(b.get("thrower"), {}).get("team")
+                                reach = 1.15 + p["attributes"]["catching"]*.055
+                                if thrower_team is not None and p["team"] != thrower_team:
+                                    reach += p["attributes"]["coverage"]*.06
                                 if dist < reach and .45 <= b["y"] <= 3.4:
                                     b.update({"holder":p["id"],"flight":False,"vx":0,"vz":0,"vy":0})
                                     p["hasBall"] = True
