@@ -3,7 +3,7 @@
 An original browser-based 3v3 arcade football game inspired by the player creation, progression, and online Showdown feel of modern football games.
 
 ## Current features
-- Cinematic front screen and athlete showcase.
+- Cinematic front screen and rotatable athlete showcase (drag the preview or use ROTATE ATHLETE).
 - Athlete creator with QB, HB, WR, TE, LB, CB, EDGE, and FS positions.
 - Playstyle presets and position-weighted overall ratings.
 - Attribute builder with a 20-point starting budget; career levels add more skill points.
