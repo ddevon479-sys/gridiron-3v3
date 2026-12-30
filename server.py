@@ -114,7 +114,7 @@ class Room:
                 direction = 1 if team == 0 else -1
                 self.players[bot_id] = {
                     "id":bot_id,"name":f"CPU {('BLUE' if team==0 else 'RED')} {slot+1}",
-                    "number":80+slot,"team":team,"position":"WR" if slot else "DB",
+                    "number":80+slot,"team":team,"position":"WR" if slot else "CB",
                     "x":(-9 if team==0 else 9),"z":(slot-1)*4.0,"yaw":0,
                     "color":"#2879e8" if team==0 else "#e34c4c","helmet":"#f1f4f8",
                     "helmetStyle":"standard","cleatStyle":"standard","visor":"clear",
@@ -298,7 +298,7 @@ async def websocket_endpoint(ws: WebSocket, room_id: str):
                 if action=="customize" and room.phase=="lobby":
                     p["name"]=clean_name(data.get("name"))
                     p["number"]=max(0,min(99,int(data.get("number",7))))
-                    p["position"]=data.get("position","WR") if data.get("position") in ("QB","WR","DB") else "WR"
+                    p["position"]=data.get("position","WR") if data.get("position") in ("QB","HB","WR","TE","LB","CB","EDGE","FS") else "WR"
                     for key in ("color","helmet","helmetStyle","cleatStyle","visor","gloves","cleats"):
                         if isinstance(data.get(key),str): p[key]=data[key][:24]
                     stats=data.get("attributes",{})
