@@ -50,7 +50,8 @@ class Room:
                      "vx": 0.0, "vz": 0.0, "vy": 0.0, "holder": None, "flight": False}
         candidates = [p for p in self.players.values() if p["team"] == team]
         if candidates:
-            carrier = min(candidates, key=lambda p: abs(p["z"]))
+            humans = [p for p in candidates if not p.get("isBot")]
+            carrier = min(humans or candidates, key=lambda p: abs(p["z"]))
             self.ball["holder"] = carrier["id"]
             carrier["hasBall"] = True
             carrier["x"] = self.ball["x"]
@@ -62,6 +63,25 @@ class Room:
         self.clock = 120.0
         self.score = [0, 0]
         self.message = "KICKOFF! Get open and move the ball."
+        # Fill empty slots with lightweight CPU teammates so every match is 3v3.
+        for team in (0, 1):
+            humans = [p for p in self.players.values() if p["team"] == team and not p.get("isBot")]
+            for slot in range(3 - len(humans)):
+                bot_id = f"cpu-{team}-{slot+1}"
+                if bot_id in self.players: continue
+                direction = 1 if team == 0 else -1
+                self.players[bot_id] = {
+                    "id":bot_id,"name":f"CPU {('BLUE' if team==0 else 'RED')} {slot+1}",
+                    "number":80+slot,"team":team,"position":"WR" if slot else "DB",
+                    "x":(-9 if team==0 else 9),"z":(slot-1)*4.0,"yaw":0,
+                    "color":"#2879e8" if team==0 else "#e34c4c","helmet":"#f1f4f8",
+                    "helmetStyle":"standard","cleatStyle":"standard","visor":"clear",
+                    "gloves":"#ffffff","cleats":"#222222","attributes":{
+                        "speed":5+slot,"throwPower":4,"catching":5+slot,
+                        "coverage":5+slot,"tackle":5+slot},
+                    "stamina":100.0,"hasBall":False,"ready":True,"stun":0.0,
+                    "input":{"x":0.0,"z":0.0,"sprint":False},"isBot":True,"botSlot":slot
+                }
         self.reset_ball(0)
 
     async def game_loop(self):
@@ -73,10 +93,27 @@ class Room:
             async with self.lock:
                 if self.phase == "live":
                     self.clock -= dt
+                    holder_now = self.players.get(self.ball["holder"])
                     for p in self.players.values():
                         if p["stun"] > 0: p["stun"] = max(0, p["stun"]-dt)
-                        if p["team"] == 0: dx = p["input"]["x"]; dz = p["input"]["z"]
-                        else: dx = p["input"]["x"]; dz = p["input"]["z"]
+                        if p.get("isBot"):
+                            if self.ball["flight"]:
+                                tx, tz = self.ball["x"], self.ball["z"]
+                            elif holder_now and holder_now["id"] == p["id"]:
+                                tx = FIELD_X if p["team"] == 0 else -FIELD_X
+                                tz = (p.get("botSlot", 0)-1)*2.0
+                            elif holder_now and holder_now["team"] != p["team"]:
+                                tx, tz = holder_now["x"], holder_now["z"]
+                            elif holder_now:
+                                direction = 1 if p["team"] == 0 else -1
+                                tx = max(-FIELD_X+2, min(FIELD_X-2, holder_now["x"]+direction*(4+p.get("botSlot",0)*2)))
+                                tz = max(-FIELD_Z+1, min(FIELD_Z-1, (p.get("botSlot",0)-1)*5))
+                            else:
+                                tx, tz = self.ball["x"], self.ball["z"]
+                            p["input"] = {"x":max(-1,min(1,(tx-p["x"])*.7)),
+                                          "z":max(-1,min(1,(tz-p["z"])*.7)),
+                                          "sprint":math.hypot(tx-p["x"],tz-p["z"])>7}
+                        dx = p["input"]["x"]; dz = p["input"]["z"]
                         length = math.hypot(dx, dz)
                         if length > 0 and p["stun"] <= 0:
                             speed = 6.6 + (p["attributes"]["speed"]-5)*.42
@@ -87,6 +124,17 @@ class Room:
                             p["x"] = max(-FIELD_X, min(FIELD_X, p["x"] + dx/length*speed*dt))
                             p["z"] = max(-FIELD_Z, min(FIELD_Z, p["z"] + dz/length*speed*dt))
                             p["yaw"] = math.atan2(-dx, -dz)
+                    # CPU defenders close down the carrier and make nearby tackles.
+                    carrier = self.players.get(self.ball["holder"])
+                    if carrier:
+                        for defender in self.players.values():
+                            if defender.get("isBot") and defender["team"] != carrier["team"]:
+                                if math.hypot(defender["x"]-carrier["x"],defender["z"]-carrier["z"]) < 1.95:
+                                    carrier["hasBall"] = False
+                                    carrier["stun"] = .65
+                                    self.ball.update({"holder":None,"flight":False,"x":carrier["x"],"z":carrier["z"],"y":.65,"vx":0,"vz":0,"vy":0})
+                                    self.message = f"{defender['name']} made the tackle!"
+                                    break
                     b = self.ball
                     if b["flight"]:
                         b["age"] = b.get("age", 0.0) + dt
